@@ -11,6 +11,24 @@ import {
   DialogTitle,
 } from "@mui/material";
 
+function buildValidatedUrl(baseUrl, codLivro) {
+  try {
+    const url = new URL(baseUrl);
+    
+    // Validate path parameters
+    if (!/^[A-Za-z0-9_-]+$/.test(codLivro)) {
+      throw new Error('Invalid parameter');
+    }
+    
+    // Rebuild pathname from fixed literals + validated segments
+    url.pathname = url.pathname + codLivro;
+    
+    return url.href;
+  } catch {
+    throw new Error('Invalid URL');
+  }
+}
+
 const livros = await axios.get(
   `${process.env.REACT_APP_BACKEND_BIBLIOTECA_URL}`,
   {
@@ -130,7 +148,7 @@ function Lista() {
     setHandleSubmit(() => async (formJson) => {
       try {
         await axios.put(
-          `${process.env.REACT_APP_BACKEND_BIBLIOTECA_URL}${item.cod_livro}`,
+          buildValidatedUrl(process.env.REACT_APP_BACKEND_BIBLIOTECA_URL, item.cod_livro),
           formJson
         );
         notify("Livro atualizado com sucesso!", "success");
